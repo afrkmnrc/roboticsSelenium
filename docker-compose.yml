@@ -1,0 +1,23 @@
+services:
+  selenium:
+    image: selenium/standalone-chromium:latest
+    shm_size: 2gb
+    ports:
+      - "4444:4444"
+      - "7900:7900"
+
+  demo-web:
+    build: .
+    command: python -m http.server 8000 --bind 0.0.0.0 --directory web
+    ports:
+      - "8000:8000"
+
+  tests:
+    build: .
+    environment:
+      SELENIUM_REMOTE_URL: "http://selenium:4444"
+      TEST_APP_URL: "http://demo-web:8000"
+    depends_on:
+      - selenium
+      - demo-web
+    command: pytest -q
